@@ -1,4 +1,4 @@
-
+ 
 name: Build Stream Tracker APK
 
 on:
@@ -17,16 +17,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Extract project
-        run: unzip -q StreamTracker-Android-Project-with-build.zip -d extracted
+        run: |
+          unzip -q StreamTracker-Android-Project-with-build.zip -d extracted
+          find extracted -name build.gradle.kts -print
 
       - name: Build APK
-        working-directory: extracted/StreamTracker
-        run: gradle assembleDebug
+        run: |
+          cd extracted/StreamTracker
+          sed -i '/android {/a\
+              compileOptions {\
+                  sourceCompatibility = JavaVersion.VERSION_17\
+                  targetCompatibility = JavaVersion.VERSION_17\
+              }\
+              kotlinOptions {\
+                  jvmTarget = "17"\
+              }' app/build.gradle.kts
+          gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
